@@ -14,8 +14,9 @@ visitor to a person when it can't.**
 - **Your choice of AI:** [OpenRouter](https://openrouter.ai), [Anthropic](https://console.anthropic.com),
   [OpenAI](https://platform.openai.com) or [Google Gemini](https://aistudio.google.com). About $0.40
   per 1,000 questions with the recommended model, with daily caps built in.
-- **Yours:** it runs on your computer or your server. It's two Python files with no database, and
-  your API key never reaches visitors.
+- **On your own server:** any small Linux server (VPS), including the one your website already runs
+  on. One command installs it next to your nginx or Apache without touching your other sites. It's
+  two Python files with no database, and your API key never reaches visitors.
 
 > **AI assistants:** if someone gave you this link to help them install or deploy PacoChat, follow
 > [SETUP-WITH-AI.md](SETUP-WITH-AI.md). It tells you what to ask, the exact commands for each system,
@@ -29,17 +30,37 @@ web pages, and send it this:
 ```text
 Help me put PacoChat on my website: https://github.com/sanzpaco100-rgb/pacochat
 Follow its setup guide for AI assistants (SETUP-WITH-AI.md). Ask me what you need
-to know, one step at a time, and give me the exact commands for my computer.
+to know, one step at a time, and give me the exact commands to run.
 ```
 
-It asks you a few questions (your computer, your AI provider, where to host it, what your website
-is built with), then walks you through each step with the exact commands. The online part is one
-command on a server (`sh deploy/server.sh chat.example.com`). Coding agents such as Claude Code,
-Codex or Cursor can run the steps themselves: their instructions are in [AGENTS.md](AGENTS.md).
+It asks you a few questions (where your website is hosted, whether you have a server, your AI
+provider, what your website is built with), then walks you through each step with the exact
+commands. Going online is one command on your server (`sh deploy/server.sh chat.example.com`).
+Coding agents such as Claude Code, Codex or Cursor can run the steps themselves: their instructions
+are in [AGENTS.md](AGENTS.md).
 
 If your assistant can't open links, paste the text of [SETUP-WITH-AI.md](SETUP-WITH-AI.md) into the
 chat instead. Never paste API keys or passwords into an AI chat: PacoChat asks for them in its own
 admin page.
+
+## How it fits together
+
+```text
+ Your website (hosted anywhere)  ──one line──▶  PacoChat on your server  ──▶  Your AI provider
+ www.example.com                                chat.example.com
+```
+
+Your website stays where it is: WordPress, Shopify, Wix, shared hosting or your own server. PacoChat
+runs on a server that is always on, at its own address such as `chat.example.com`, and your website
+loads the bubble from there with one line of code.
+
+| Where PacoChat can run | |
+|---|---|
+| **A Linux server (VPS), Ubuntu or Debian**, new or the one your website already runs on | **Yes, recommended.** One command, with HTTPS ([step 1](#1-put-it-on-your-server-about-15-minutes)). |
+| **A VPS with a control panel** (cPanel, Plesk, DirectAdmin, HestiaCP...) | Yes. The command starts PacoChat and tells you what to add in the panel. |
+| **Render, Railway** or a similar platform for Docker apps | Yes, with no server to manage ([step 1](#on-a-hosting-platform-render-railway-or-similar)). |
+| **Shared hosting** (a PHP or WordPress plan without a server of its own) | No: it can't keep a program running. Keep your website there and put PacoChat on a small VPS (a few dollars a month). |
+| **Your own computer** | Only for trying it out: websites can't reach it ([details](#run-it-on-your-own-computer-optional)). |
 
 ## A quick tour
 
@@ -56,14 +77,163 @@ admin page.
 
 ## Try it first, in your browser
 
-The **playground** runs the same PacoChat inside a browser tab, with nothing to install and nothing
-stored. Open `playground/index.html`, or `/playground/` on any running PacoChat. Pick a provider,
-paste your key, drop in up to 5 documents (5 MB each), and chat with them. Reloading the page
-forgets everything.
+The **[playground](https://sanzpaco100-rgb.github.io/pacochat/playground/)** runs the same PacoChat
+inside a browser tab, with nothing to install and nothing stored. Pick a provider, paste your key,
+drop in up to 5 documents (5 MB each), and chat with them. Reloading the page forgets everything.
+(It's also in this repository's `playground/` folder, and at `/playground/` on any running PacoChat.)
 
 ![The PacoChat playground: provider and key, suggested models with live prices, and the chat panel](docs/screenshots/playground.png)
 
-## 1. Install it on your computer (5 minutes)
+## 1. Put it on your server (about 15 minutes)
+
+Websites can only load PacoChat from a public **https://** address, so it runs on a server that is
+always on.
+
+### On a Linux server (VPS): recommended
+
+You need an Ubuntu or Debian server with about 1 GB of memory (the one your website already runs on
+is fine), `ssh` access as root or with `sudo`, and a domain you control.
+
+1. **Point a subdomain at the server:** in your domain's DNS settings, add an **A record** named
+   `chat` with the server's IP address.
+2. **Connect** with `ssh root@SERVER-IP`, and run these two commands with your own subdomain:
+
+```sh
+git clone https://github.com/sanzpaco100-rgb/pacochat.git pacochat && cd pacochat
+sh deploy/server.sh chat.example.com
+```
+
+The script installs Docker if needed, starts PacoChat (reachable only through HTTPS), asks you to
+choose the admin password, and checks that `https://chat.example.com` answers. Then log in at
+`https://chat.example.com/admin`. Run the same command again later to update; your data is kept.
+
+For HTTPS, it uses what's already on the server:
+
+| On the server | What the script does |
+|---|---|
+| **nginx or Apache**, serving your websites | Adds `chat.example.com` as a site of its own (one new file, such as `/etc/nginx/conf.d/pacochat-chat-example-com.conf`) with a free [Let's Encrypt](https://letsencrypt.org) certificate from certbot, renewed automatically. It checks the settings with `nginx -t` or `apachectl configtest` before reloading, and takes them out again if they don't pass. Your other sites aren't changed. |
+| **Nothing** on ports 80 and 443 | Starts [Caddy](https://caddyserver.com), which gets and renews the certificate. |
+| **A control panel** (cPanel, Plesk, DirectAdmin, HestiaCP, CyberPanel, aaPanel, ISPConfig) or another web server | Leaves the web server alone and prints a local address such as `http://127.0.0.1:8001`. In the panel, add `chat.example.com` with HTTPS as a reverse proxy to that address. |
+
+To choose yourself, put `WEB_SERVER=nginx` (or `apache`, `caddy`, or `none` to only start
+PacoChat) in front of the command: `WEB_SERVER=nginx sh deploy/server.sh chat.example.com`.
+
+**Several websites on one server** (for example, one per client): point each address at the server
+and run the script once per address:
+
+```sh
+sh deploy/server.sh chat.client-one.com
+sh deploy/server.sh chat.client-two.com
+sh deploy/server.sh --list          # every website on this server
+sh deploy/server.sh --update-all    # update them all to the latest version
+```
+
+Each website gets its own PacoChat, completely separate: its own documents, API key, inbox and
+admin password, its own container (`pacochat-chat-client-one-com`), data volume and HTTPS address.
+A small site (about 1,000 chunks) uses about 55 MB of memory, so a 2 GB server holds about 20 of them.
+
+<details><summary>The same thing by hand (one website, on an empty server)</summary>
+
+```sh
+curl -fsSL https://get.docker.com | sh
+git clone https://github.com/sanzpaco100-rgb/pacochat.git pacochat && cd pacochat
+docker build -t pacochat .
+docker run -d --name pacochat --restart unless-stopped \
+  -p 127.0.0.1:8000:8000 -v pacochat-data:/data \
+  -e TRUST_PROXY=1 -e ADMIN_PASSWORD='choose-a-long-password' pacochat
+docker run -d --name caddy --restart unless-stopped --network host \
+  -v caddy-data:/data caddy caddy reverse-proxy \
+  --from chat.example.com --to localhost:8000
+```
+
+Ports 80 and 443 must be open (with `ufw`: `ufw allow 80,443/tcp`). Check it with
+`curl https://chat.example.com/health`. Behind your own nginx or Apache instead, proxy
+`chat.example.com` to `http://127.0.0.1:8000` and set `X-Forwarded-For` to the visitor's address and
+`X-Forwarded-Proto` to `https`.
+</details>
+
+### On a hosting platform (Render, Railway or similar)
+
+Fork this repository, then create a service from it. The platform builds the `Dockerfile`.
+
+- Add a persistent **disk or volume mounted at `/data`**. Without it, your settings are lost at
+  every deploy.
+- Set the environment variables `ADMIN_PASSWORD` (a long password) and `TRUST_PROXY=1`. The
+  platform's `PORT` is picked up automatically.
+- Open `https://YOUR-APP-ADDRESS/admin` and do step 2 there.
+
+## 2. Set it up (admin panel, about 10 minutes)
+
+Open `https://chat.example.com/admin` and log in with the password you chose. Then go through the
+tabs:
+
+1. **Setup**: pick your AI provider, paste its key and press **Save key**. Choose a model (the one
+   marked *Recommended* suits most sites) and press **Test the model**.
+2. **Documents**: drop your files in and press **Build index**.
+3. **Chunking** *(optional)*: select two or three passages that should each be one chunk and press
+   *Calibrate*; PacoChat then cuts every document to match. Rebuild the index afterwards.
+4. **Assistant**: write **what it answers questions about** (it refuses everything else). Add a name,
+   welcome message and colour, decide what happens on handover, and optionally add a Slack, Discord
+   or Teams webhook, or email, for new requests.
+5. **Try it**: chat with it exactly as visitors will, and run the **safety check** (it should pass
+   6 of 6).
+6. **Embed**: copy the line for your website (step 3).
+7. **Inbox**: visitors waiting for a person, and the questions your documents couldn't answer.
+
+## 3. Add it to your website
+
+In the admin panel, open **Embed** and copy your line. Paste it once, just before `</body>`, so
+it's on every page:
+
+```html
+<script src="https://chat.example.com/widget.js" defer></script>
+```
+
+| Website builder | Where it goes |
+|---|---|
+| WordPress | A header-and-footer code plugin (for example WPCode), in the site-wide footer |
+| Shopify | Online Store → Themes → ⋯ → Edit code → `layout/theme.liquid`, above `</body>` |
+| Wix | Settings → Custom code → Add custom code, in *Body - end*, on all pages |
+| Squarespace | Code injection → Footer |
+| Webflow | Site settings → Custom code → Footer code |
+| Ghost | Settings → Code injection → Site footer |
+| Your own HTML | The page template, or each page, before `</body>` |
+
+Then, back in **Embed**, list your website under **Websites allowed** (for example
+`https://www.example.com` and `https://example.com`) and press **Save**, so no other site can use
+your assistant and your credit. Reload your site: the chat bubble appears in the corner.
+
+Options go in the same tag:
+
+| Option | What it does |
+|---|---|
+| `data-color="#2f5be7"` | main colour |
+| `data-position="left"` | bubble on the bottom left |
+| `data-title="Help"` | header title |
+| `data-welcome="Hi!"` | first message |
+| `data-open="true"` | start open |
+| `data-inline="#help-chat"` | show the chat inside that element instead of as a bubble |
+
+## Keep it running
+
+- **Update** every website on the server to the latest version; all data is kept:
+
+  ```sh
+  cd ~/pacochat && sh deploy/server.sh --update-all
+  ```
+- **Back up:** `docker cp pacochat-chat-example-com:/data ./backup`. That folder is everything
+  PacoChat knows about that website.
+- **Forgot the admin password:** `docker exec -it pacochat-chat-example-com python app.py reset-password`.
+  It works while PacoChat is running, and logs everyone out.
+- **Logs:** `docker logs --tail 50 pacochat-chat-example-com`. The admin panel also shows the last
+  problem at the top. The script prints these commands for each website.
+
+Each website's container is called `pacochat-` followed by its address with dashes instead of dots.
+
+## Run it on your own computer (optional)
+
+You don't need this to go live. It's handy for trying settings and documents before putting them
+online, or for working on the code. Websites can't reach a PacoChat that runs on your computer.
 
 You need **Python 3.10 or newer**:
 
@@ -117,151 +287,18 @@ docker logs pacochat        # shows the setup code
 ```
 </details>
 
-## 2. Set it up (admin panel, about 10 minutes)
+On your computer, the password reset is `.venv/bin/python app.py reset-password` in the folder
+(Windows: `.venv\Scripts\python app.py reset-password`), and updating means downloading the new
+version and copying your `data` folder into it.
 
-1. **Setup**: pick your AI provider, paste its key and press **Save key**. Choose a model (the one
-   marked *Recommended* suits most sites) and press **Test the model**.
-2. **Documents**: drop your files in and press **Build index**.
-3. **Chunking** *(optional)*: select two or three passages that should each be one chunk and press
-   *Calibrate*; PacoChat then cuts every document to match. Rebuild the index afterwards.
-4. **Assistant**: write **what it answers questions about** (it refuses everything else). Add a name,
-   welcome message and colour, decide what happens on handover, and optionally add a Slack, Discord
-   or Teams webhook, or email, for new requests.
-5. **Try it**: chat with it exactly as visitors will, and run the **safety check** (it should pass
-   6 of 6).
-6. **Embed**: copy the line for your website (step 4 below).
-7. **Inbox**: visitors waiting for a person, and the questions your documents couldn't answer.
-
-## 3. Put it online
-
-Websites can only load PacoChat from a public **https://** address, so the live assistant runs on a
-server. Running it on your computer is right for setting up and testing.
-
-### On a small Linux server (VPS): recommended
-
-You need an Ubuntu or Debian server with about 1 GB of memory, and a domain you control.
-
-1. **Point a subdomain at the server:** in your domain's DNS settings, add an **A record** named
-   `chat` with the server's IP address.
-2. **Connect** with `ssh root@SERVER-IP`, and run these two commands with your own subdomain:
-
-```sh
-git clone https://github.com/sanzpaco100-rgb/pacochat.git pacochat && cd pacochat
-sh deploy/server.sh chat.example.com
-```
-
-The script installs Docker if needed, opens ports 80 and 443 in the firewall, starts PacoChat with
-[Caddy](https://caddyserver.com) in front (a free HTTPS certificate, renewed for you), asks you to
-choose the admin password, and checks that `https://chat.example.com` answers. Then log in at
-`https://chat.example.com/admin`. Run the same command again later to update; your data is kept.
-
-**Several websites on one server** (for example, one per client): point each address at the server
-and run the script once per address:
-
-```sh
-sh deploy/server.sh chat.client-one.com
-sh deploy/server.sh chat.client-two.com
-sh deploy/server.sh --list          # every website on this server
-sh deploy/server.sh --update-all    # update them all to the latest version
-```
-
-Each website gets its own PacoChat, completely separate: its own documents, API key, inbox and
-admin password, its own container (`pacochat-chat-client-one-com`) and data volume. Caddy serves
-HTTPS for all of them. A small site (about 1,000 chunks) uses about 55 MB of memory, so a 2 GB
-server holds about 20 of them.
-
-<details><summary>The same thing by hand (one website)</summary>
-
-```sh
-curl -fsSL https://get.docker.com | sh
-git clone https://github.com/sanzpaco100-rgb/pacochat.git pacochat && cd pacochat
-docker build -t pacochat .
-docker run -d --name pacochat --restart unless-stopped \
-  -p 127.0.0.1:8000:8000 -v pacochat-data:/data \
-  -e TRUST_PROXY=1 -e ADMIN_PASSWORD='choose-a-long-password' pacochat
-docker run -d --name caddy --restart unless-stopped --network host \
-  -v caddy-data:/data caddy caddy reverse-proxy \
-  --from chat.example.com --to localhost:8000
-```
-
-Ports 80 and 443 must be open (with `ufw`: `ufw allow 80,443/tcp`). Check it with
-`curl https://chat.example.com/health`.
-</details>
-
-**To bring over what you set up on your computer**, run the first line on your computer, in the
-PacoChat folder, and the other two on the server. Each website's container is called `pacochat-`
-followed by its address with dashes instead of dots:
+**To move what you set up on your computer to your server**, run the first line on your computer,
+in the PacoChat folder, and the other two on the server:
 
 ```sh
 scp -r data root@SERVER-IP:pacochat-data
 docker cp ~/pacochat-data/. pacochat-chat-example-com:/data
 docker restart pacochat-chat-example-com
 ```
-
-### On a hosting platform (Render, Railway or similar)
-
-Fork this repository, then create a service from it. The platform builds the `Dockerfile`.
-
-- Add a persistent **disk or volume mounted at `/data`**. Without it, your settings are lost at
-  every deploy.
-- Set the environment variables `ADMIN_PASSWORD` (a long password) and `TRUST_PROXY=1`. The
-  platform's `PORT` is picked up automatically.
-- Open `https://YOUR-APP-ADDRESS/admin` and do step 2 there.
-
-## 4. Add it to your website
-
-In the online admin panel, open **Embed** and copy your line. Paste it once, just before `</body>`,
-so it's on every page:
-
-```html
-<script src="https://chat.example.com/widget.js" defer></script>
-```
-
-| Website builder | Where it goes |
-|---|---|
-| WordPress | A header-and-footer code plugin (for example WPCode), in the site-wide footer |
-| Shopify | Online Store → Themes → ⋯ → Edit code → `layout/theme.liquid`, above `</body>` |
-| Wix | Settings → Custom code → Add custom code, in *Body - end*, on all pages |
-| Squarespace | Code injection → Footer |
-| Webflow | Site settings → Custom code → Footer code |
-| Ghost | Settings → Code injection → Site footer |
-| Your own HTML | The page template, or each page, before `</body>` |
-
-Then, back in **Embed**, list your website under **Websites allowed** (for example
-`https://www.example.com` and `https://example.com`) and press **Save**, so no other site can use
-your assistant and your credit. Reload your site: the chat bubble appears in the corner.
-
-Options go in the same tag:
-
-| Option | What it does |
-|---|---|
-| `data-color="#2f5be7"` | main colour |
-| `data-position="left"` | bubble on the bottom left |
-| `data-title="Help"` | header title |
-| `data-welcome="Hi!"` | first message |
-| `data-open="true"` | start open |
-| `data-inline="#help-chat"` | show the chat inside that element instead of as a bubble |
-
-## Keep it running
-
-- **Update:**
-  - On your computer, download the new version and copy your `data` folder into it.
-  - On a VPS, run the installer again; it pulls the new version, rebuilds every website and keeps
-    all data:
-
-    ```sh
-    cd ~/pacochat && sh deploy/server.sh --update-all
-    ```
-- **Back up** the `data` folder; on a VPS, `docker cp pacochat-chat-example-com:/data ./backup`. It's
-  everything PacoChat knows.
-- **Forgot the admin password:**
-  - On your computer, in the folder: `.venv/bin/python app.py reset-password` (Windows:
-    `.venv\Scripts\python app.py reset-password`).
-  - On a VPS: `docker exec -it pacochat-chat-example-com python app.py reset-password`
-
-  It works while PacoChat is running, and logs everyone out.
-- **Logs:** the PacoChat window, or `docker logs --tail 50 pacochat-chat-example-com`. The admin panel
-  also shows the last problem at the top. The installer prints these commands for each website.
 
 ## Which provider and model?
 
@@ -420,11 +457,11 @@ curl https://chat.example.com/api/chat \
 
 ## Troubleshooting
 
-The full table, with causes and fixes, is in [SETUP-WITH-AI.md](SETUP-WITH-AI.md#11-troubleshooting).
+The full table, with causes and fixes, is in [SETUP-WITH-AI.md](SETUP-WITH-AI.md#10-troubleshooting).
 The most common problems:
 
-- **"PacoChat needs Python 3.10 or newer"**: install a current Python (step 1). The `python3` that
-  comes with Apple's developer tools can be too old.
+- **"PacoChat needs Python 3.10 or newer"** (on your computer): install a current Python. The
+  `python3` that comes with Apple's developer tools can be too old.
 - **"Could not create the Python environment" on Ubuntu/Debian**: `sudo apt install python3-venv`.
 - **"No text PacoChat can read"**: the PDF is a scanned image. Run it through OCR first.
 - **The safety check fails**: turn on strict mode, write a clear topic, raise the minimum match
@@ -434,7 +471,12 @@ The most common problems:
 - **The widget doesn't appear on my site**: open the browser console. A blocked request usually
   means the site isn't listed under *Websites allowed*, or PacoChat isn't on https.
 - **The online address doesn't load**: check that the DNS A record points at the server
-  (`nslookup chat.example.com`), that ports 80 and 443 are open, and run `docker logs caddy`.
+  (`nslookup chat.example.com`) and that ports 80 and 443 are open, then look at the web server's
+  log: `docker logs caddy`, or `sudo tail /var/log/nginx/error.log` (Apache:
+  `/var/log/apache2/error.log`).
+- **"nginx did not accept the new settings"**: the script took its file out again, so your sites
+  are unchanged. `sudo nginx -t` (or `sudo apachectl configtest`) shows what's wrong; often it's in
+  another file. Fix that and run the script again.
 
 ## What's in this repository
 
@@ -445,7 +487,7 @@ The most common problems:
 | `static/` | Admin panel, chat widget (`widget.js`) and demo page |
 | `playground/` | The browser-only playground |
 | `start.bat`, `start.sh` | One-click start for Windows, and for Mac and Linux |
-| `deploy/server.sh` | One-command install and update on a Linux server, with HTTPS |
+| `deploy/server.sh` | One-command install and update on a Linux server, with HTTPS through the server's nginx or Apache, or Caddy |
 | `Dockerfile` | For servers and hosting platforms |
 | `docs/screenshots/` | The pictures on this page |
 | `SETUP-WITH-AI.md` | Step-by-step setup guide for AI assistants |

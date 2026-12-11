@@ -3,7 +3,8 @@
 > A self-hosted chat bubble for websites that answers visitors' questions only from the site owner's
 > documents (RAG), and hands over to a person when it can't. Python with numpy, no database. Works
 > with OpenRouter, Anthropic, OpenAI or Google Gemini. One line of code to embed; one command to
-> deploy on a Linux server with HTTPS.
+> deploy on a Linux server with HTTPS, including the server a website already runs on (next to its
+> nginx or Apache).
 
 ## Setting it up for someone
 
