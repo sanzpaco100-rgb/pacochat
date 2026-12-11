@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PacoChat admin</title>
+<style>
+:root{--bg:#f4f5f7;--card:#fff;--ink:#1b1d21;--muted:#5b6270;--line:#e1e4e8;--accent:#2f5be7;--accent-ink:#fff;--ok:#1e7e34;--warn:#9a5b00;--bad:#b3261e;--soft:#eef2fe}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--accent)}
+h1{font-size:28px;line-height:1.15;margin:0 0 6px}
+h2{font-size:17px;margin:0 0 6px}
+h3{font-size:15px;margin:18px 0 4px}
+p{margin:0 0 10px}
+.lead{color:var(--muted);margin-bottom:18px;max-width:64ch}
+.muted{color:var(--muted)}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}
+button,.button{font:inherit;min-height:40px;padding:8px 14px;border-radius:8px;border:1px solid #c9ced6;background:#fff;color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+button:hover,.button:hover{background:#f0f2f5}
+button.primary,.button.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+button.primary:hover{filter:brightness(1.08);background:var(--accent)}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid #ffbf47;outline-offset:2px}
+input,select,textarea{font:inherit;font-size:16px;padding:8px 10px;border:1px solid #c9ced6;border-radius:8px;background:#fff;color:var(--ink);width:100%}
+input[type=checkbox],input[type=radio]{width:auto}
+input[type=color]{width:56px;height:40px;padding:2px}
+label{display:block;font-weight:600;font-size:14px;margin:12px 0 4px}
+label.inline{display:flex;gap:8px;align-items:center;font-weight:400}
+.hint{font-weight:400;color:var(--muted);font-size:13px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px}
+.row>input{flex:1 1 240px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin-bottom:16px}
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px max(16px,3vw);background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.brand{font-weight:800;font-size:18px;display:flex;align-items:center;gap:8px}
+.brand i{width:26px;height:26px;border-radius:8px;background:var(--accent);display:inline-block}
+.chips{display:flex;gap:8px;flex-wrap:wrap;flex:1}
+.chip{font-size:13px;padding:3px 10px;border-radius:99px;background:#f0f2f5;white-space:nowrap}
+.chip.okc{background:#e6f4ea;color:var(--ok)}.chip.warnc{background:#fff4e0;color:var(--warn)}.chip.badc{background:#fdecea;color:var(--bad)}
+.layout{display:grid;grid-template-columns:210px minmax(0,1fr);gap:24px;max-width:1180px;margin:0 auto;padding:24px max(16px,3vw)}
+nav{display:flex;flex-direction:column;gap:4px;position:sticky;top:76px;align-self:start}
+nav a{display:flex;justify-content:space-between;align-items:center;padding:9px 12px;border-radius:8px;color:var(--ink);text-decoration:none;font-weight:500}
+nav a:hover{background:#e9ecf1}
+nav a[aria-current=page]{background:var(--soft);color:var(--accent);font-weight:700}
+nav a small{font-size:12px;color:var(--ok);font-weight:700}
+nav a small.n{background:var(--bad);color:#fff;border-radius:99px;padding:0 7px}
+[hidden]{display:none!important}
+.banner{background:#fdecea;color:var(--bad);border:1px solid #f3c3bd;padding:10px 14px;border-radius:10px;margin-bottom:16px}
+.recs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;margin:12px 0}
+.rec{display:block;text-align:left;border:2px solid var(--line);border-radius:12px;padding:12px 14px;background:#fff;cursor:pointer;min-height:auto;width:100%}
+.rec[aria-pressed=true]{border-color:var(--accent);background:var(--soft)}
+.rec b{display:block;font-size:15px}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:99px;background:#e8ecfb;color:var(--accent);margin:4px 0}
+.price{font-variant-numeric:tabular-nums;font-size:13px;color:var(--muted)}
+.drop{display:block;border:2px dashed #b8bfc9;border-radius:12px;padding:28px;text-align:center;background:#fff;cursor:pointer;font-weight:400;margin:0 0 16px}
+.drop.over{border-color:var(--accent);background:var(--soft)}
+.drop input{display:none}
+.uploads{list-style:none;padding:0;margin:0 0 12px}
+.uploads li{padding:4px 0}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--muted);font-weight:600}
+td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bar{height:10px;background:#eceff3;border-radius:99px;overflow:hidden;margin:10px 0}
+.bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .3s}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.steps{padding-left:20px;margin:6px 0 12px}
+.doctext{white-space:pre-wrap;max-height:360px;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:#fbfbfc;font-size:14px;margin-top:10px}
+.doctext::selection,.doctext ::selection{background:#c9d6ff}
+.examples{list-style:none;padding:0;margin:10px 0;display:flex;flex-direction:column;gap:6px}
+.examples li{display:flex;gap:10px;align-items:center;background:#f6f7f9;border-radius:8px;padding:6px 6px 6px 12px}
+.examples li span{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:14px}
+.chunks{display:flex;flex-direction:column;gap:10px}
+.chunk{border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14px;white-space:pre-wrap;max-height:180px;overflow:auto}
+.chunk .meta{display:block;font-size:12px;color:var(--muted);white-space:normal;margin-bottom:4px}
+.code{background:#14161a;color:#e8eaee;border-radius:10px;padding:12px 14px;overflow-x:auto;font:13px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;white-space:pre;margin:8px 0}
+iframe{width:100%;height:640px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.hit{border-top:1px solid var(--line);padding:10px 0}
+.hit .score{font-variant-numeric:tabular-nums;font-weight:700}
+.hit p{font-size:14px;color:var(--muted);white-space:pre-wrap;margin:4px 0 0}
+.req{border-top:1px solid var(--line);padding:12px 0}
+.req:first-child{border-top:0}
+.req .who{font-weight:600}
+.req details{margin-top:6px;font-size:14px}
+.req pre{white-space:pre-wrap;font:13px/1.5 inherit;background:#f6f7f9;padding:8px 10px;border-radius:8px}
+.filters{display:flex;gap:6px;margin-bottom:8px}
+.filters button[aria-pressed=true]{background:var(--soft);border-color:var(--accent);color:var(--accent)}
+.empty{color:var(--muted);padding:12px 0}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#1b1d21;color:#fff;padding:10px 16px;border-radius:10px;z-index:50;max-width:90vw}
+.toast.bad{background:var(--bad)}
+.gate{min-height:100vh;display:grid;place-items:center;padding:16px}
+.gate .card{width:min(420px,100%)}
+@media(max-width:900px){.top{position:static}.chips{order:3;flex-basis:100%}nav{top:16px}}
+@media(max-width:760px){.layout{grid-template-columns:minmax(0,1fr)}nav{flex-direction:row;overflow-x:auto;position:static}nav a{white-space:nowrap}.chip{font-size:12px}}
+</style>
+</head>
+<body>
+
+<div class="gate" id="gate" hidden>
+  <form class="card" id="gateForm">
+    <div class="brand"><i></i>PacoChat</div>
+    <h1 id="gateTitle" style="margin-top:14px">Log in</h1>
+    <p class="muted" id="gateHelp"></p>
+    <div id="codeRow"><label for="code">Setup code</label><input id="code" autocomplete="off" placeholder="Shown in the PacoChat window"></div>
+    <label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" required>
+    <div class="row"><button class="primary" id="gateBtn">Log in</button></div>
+    <p class="bad" id="gateErr" role="alert"></p>
+  </form>
+</div>
+
+<div id="app" hidden>
+  <div class="top">
+    <div class="brand"><i></i>PacoChat</div>
+    <div class="chips" id="chips"></div>
+    <button id="logout">Log out</button>
+  </div>
+  <div class="layout">
+    <nav aria-label="Sections">
+      <a href="#setup">Setup <small id="n-setup"></small></a>
+      <a href="#docs">Documents <small id="n-docs"></small></a>
+      <a href="#chunking">Chunking</a>
+      <a href="#assistant">Assistant <small id="n-assistant"></small></a>
+      <a href="#try">Try it</a>
+      <a href="#embed">Embed</a>
+      <a href="#inbox">Inbox <small id="n-inbox"></small></a>
+    </nav>
+    <main>
+      <div class="banner" id="errBanner" hidden></div>
+
+      <section id="setup">
+        <h1>Set up your assistant</h1>
+        <p class="lead">Three steps: an AI provider and its key, a model, and your documents. Then paste one line into your website.</p>
+        <div class="banner" id="setupProblem" hidden></div>
+        <div class="card">
+          <h2>1. AI provider and key</h2>
+          <div class="recs" id="providers"></div>
+          <p id="keyHelp"></p>
+          <div class="row"><input id="key" type="password" autocomplete="off" spellcheck="false" aria-label="API key"><button class="primary" id="saveKey">Save key</button></div>
+          <p class="muted" id="keyStatus" style="margin-top:8px"></p>
+        </div>
+        <div class="card">
+          <h2>2. Choose a model</h2>
+          <p class="muted">Prices per 1M tokens, live from OpenRouter's public list where available. "Per 1,000 questions" assumes about 2,500 tokens in and 300 out per question.</p>
+          <div class="recs" id="recs"></div>
+          <details><summary>Use a different model</summary>
+            <div class="row"><input id="otherModel" list="modelList" placeholder="model id" aria-label="Model id"><button id="useOther">Use this model</button></div>
+            <datalist id="modelList"></datalist><p class="muted" id="otherInfo" style="margin-top:6px"></p>
+          </details>
+          <div class="row"><button id="testModel">Test the model</button><span id="testOut" class="muted"></span></div>
+        </div>
+        <div class="card">
+          <h2>Search (embeddings)</h2>
+          <p id="searchInfo"></p>
+          <div id="searchPick">
+            <label for="embedProvider">Provider used for search</label>
+            <select id="embedProvider"></select>
+            <div id="searchKeyRow" class="row"><input id="searchKey" type="password" autocomplete="off" spellcheck="false" aria-label="Search provider API key"><button id="saveSearchKey">Save key</button></div>
+            <p class="muted" id="searchKeyStatus" style="margin-top:8px"></p>
+          </div>
+        </div>
+        <div class="card">
+          <h2>3. Add your documents</h2>
+          <p>Upload what the assistant should answer from and build the index. Then, in the Assistant tab, say what it answers questions about: it refuses everything else.</p>
+          <a class="button primary" href="#docs">Go to Documents</a>
+        </div>
+      </section>
+
+      <section id="docs" hidden>
+        <h1>Documents</h1>
+        <p class="lead">PDF, Word (.docx), text, Markdown, CSV or HTML. The assistant only answers from these.</p>
+        <label class="drop" id="drop"><input type="file" id="files" multiple accept=".pdf,.docx,.txt,.md,.markdown,.csv,.html,.htm"><b>Drop files here</b> or click to choose them</label>
+        <ul class="uploads" id="uploads"></ul>
+        <div class="card">
+          <h2>Index</h2>
+          <p id="indexMsg" class="muted"></p>
+          <div class="bar" id="indexBarWrap" hidden><i id="indexBar"></i></div>
+          <button class="primary" id="build">Build index</button>
+        </div>
+        <div class="card">
+          <h2>Your files</h2>
+          <table><thead><tr><th>File</th><th class="num">Size</th><th class="num">Chunks</th><th></th></tr></thead><tbody id="docRows"></tbody></table>
+          <p class="empty" id="docEmpty" hidden>No documents yet.</p>
+        </div>
+        <div class="card">
+          <h2>Limits for this assistant</h2>
+          <p class="muted">Caps memory use and embedding cost. Each 1,000 chunks needs about 15 MB of memory (30 MB while rebuilding).</p>
+          <div class="grid2">
+            <div><label for="max_chunks">Most chunks</label><input id="max_chunks" type="number" min="10" step="100"></div>
+            <div><label for="max_docs_mb">Most document storage (MB)</label><input id="max_docs_mb" type="number" min="1"></div>
+          </div>
+          <div class="row"><button id="saveLimits">Save limits</button></div>
+        </div>
+      </section>
+
+      <section id="chunking" hidden>
+        <h1>Chunking</h1>
+        <p class="lead">Documents are cut into chunks, and the assistant reads the few that best match each question. Pick a size, or show PacoChat a few good chunks and it matches their size across all your documents.</p>
+        <div class="card">
+          <h2>Chunk size</h2>
+          <div class="presets"><button data-size="500">Short answers, FAQ: 500</button><button data-size="1000">Balanced: 1000</button><button data-size="1800">Long manuals: 1800</button></div>
+          <div class="row">
+            <div style="flex:1 1 160px"><label for="csize">Max characters per chunk</label><input id="csize" type="number" min="200" max="4000" step="50"></div>
+            <div style="flex:1 1 160px"><label for="coverlap">Overlap (characters)</label><input id="coverlap" type="number" min="0" max="1000" step="10"></div>
+          </div>
+          <div class="row"><button class="primary" id="saveChunk">Save chunk size</button><span class="muted">Applies after the next index build.</span></div>
+        </div>
+        <div class="card">
+          <h2>Calibrate from examples</h2>
+          <ol class="steps">
+            <li>Pick a document.</li>
+            <li>Select a passage that should be one chunk, such as one question with its answer, and press <b>Add selection</b>. Do this two or three times.</li>
+            <li>Press <b>Calibrate</b>. PacoChat finds the size whose chunks match your examples, and uses it for every document.</li>
+          </ol>
+          <label for="calDoc">Document</label><select id="calDoc"></select>
+          <div class="doctext" id="docText" tabindex="0" aria-label="Document text"></div>
+          <div class="row"><button id="addSel">Add selection</button><span class="muted" id="selInfo">Select text above.</span></div>
+          <ul class="examples" id="examples"></ul>
+          <div class="row"><button class="primary" id="calibrate" disabled>Calibrate</button><span id="calOut"></span></div>
+        </div>
+        <div class="card">
+          <h2>Preview</h2>
+          <p class="muted" id="prevStats">Pick a document to preview its chunks.</p>
+          <div class="chunks" id="preview"></div>
+        </div>
+      </section>
+
+      <section id="assistant" hidden>
+        <h1>Assistant</h1>
+        <p class="lead">How it introduces itself, how strict it is, and what happens when it can't answer.</p>
+        <form id="asstForm">
+          <div class="card">
+            <h2>Personality</h2>
+            <label for="topic">What it answers questions about <span class="hint">It refuses everything else. E.g. "Northwind Supply's products, orders, shipping, billing and returns"</span></label>
+            <input id="topic" required>
+            <div class="grid2">
+              <div><label for="bot_name">Name</label><input id="bot_name"></div>
+              <div><label for="company">Company or website name</label><input id="company"></div>
+            </div>
+            <label for="welcome">Welcome message</label><textarea id="welcome" rows="2"></textarea>
+            <label for="instructions">Extra instructions <span class="hint">optional, e.g. "Be warm and informal. Prices are in euros."</span></label><textarea id="instructions" rows="3"></textarea>
+            <div class="row">
+              <div><label for="color">Colour</label><input id="color" type="color"></div>
+              <div><label for="position">Chat bubble</label><select id="position"><option value="right">Bottom right</option><option value="left">Bottom left</option></select></div>
+              <label class="inline" style="margin-top:30px"><input type="checkbox" id="show_sources"> Show sources under answers</label>
+            </div>
+          </div>
+          <div class="card">
+            <h2>Answer strictness</h2>
+            <label for="min_score">Minimum match score: <output id="minOut"></output></label>
+            <input id="min_score" type="range" min="0.10" max="0.60" step="0.01">
+            <div class="row" style="justify-content:space-between;margin-top:2px"><span class="hint">Answers more questions</span><span class="hint">Hands over to a person sooner</span></div>
+            <label for="top_k">Chunks read per question</label><select id="top_k"><option>3</option><option>4</option><option>5</option><option>6</option><option>8</option></select>
+            <label class="inline" style="margin-top:14px"><input type="checkbox" id="strict_mode"> Strict mode: only show answers that cite your documents; anything else offers a person instead</label>
+            <p class="muted" style="margin-top:8px">Questions with no matching chunk never reach the AI model: they go straight to the handover. Use the search test and the safety check in Try it to tune this.</p>
+          </div>
+          <div class="card">
+            <h2>Human handover</h2>
+            <p>When the documents don't hold the answer, or the visitor asks for a person, the assistant offers this instead of guessing. Visitors can also press "Talk to a person" at any time.</p>
+            <label class="inline"><input type="radio" name="handover_mode" value="form"> Ask for their email (requests arrive in your Inbox)</label>
+            <label class="inline"><input type="radio" name="handover_mode" value="link"> Send them to a contact page or link</label>
+            <label for="handover_message">Message shown to the visitor</label><textarea id="handover_message" rows="2"></textarea>
+            <div id="linkFields" class="grid2">
+              <div><label for="handover_link">Link</label><input id="handover_link" placeholder="https://example.com/contact"></div>
+              <div><label for="handover_link_label">Button text</label><input id="handover_link_label"></div>
+            </div>
+            <div class="grid2">
+              <div><label for="privacy_text">Privacy note under the email form</label><input id="privacy_text"></div>
+              <div><label for="privacy_link">Privacy policy link <span class="hint">optional</span></label><input id="privacy_link" placeholder="https://example.com/privacy"></div>
+            </div>
+            <h3>Tell me about new requests</h3>
+            <label for="webhook_url">Webhook URL <span class="hint">Slack, Discord or Microsoft Teams incoming webhook</span></label><input id="webhook_url" placeholder="https://hooks.slack.com/services/...">
+            <details style="margin-top:10px"><summary>Email (SMTP)</summary>
+              <div class="grid2">
+                <div><label for="email_to">Send to</label><input id="email_to" type="email"></div>
+                <div><label for="smtp_from">From address</label><input id="smtp_from" type="email"></div>
+                <div><label for="smtp_host">SMTP server</label><input id="smtp_host" placeholder="smtp.gmail.com"></div>
+                <div><label for="smtp_port">Port</label><input id="smtp_port" type="number"></div>
+                <div><label for="smtp_user">User name</label><input id="smtp_user" autocomplete="off"></div>
+                <div><label for="smtp_password">Password <span class="hint">an app password</span></label><input id="smtp_password" type="password" autocomplete="new-password"></div>
+              </div>
+            </details>
+            <div class="row"><button type="button" id="testNotify">Send a test notification</button></div>
+          </div>
+          <div class="row"><button class="primary">Save assistant settings</button></div>
+        </form>
+      </section>
+
+      <section id="try" hidden>
+        <h1>Try it</h1>
+        <p class="lead">Chat with your assistant exactly as visitors will, and check what it finds for a question.</p>
+        <div class="grid2">
+          <div class="card"><h2>As visitors see it</h2><iframe id="demo" title="Demo page with your assistant" src="about:blank"></iframe><div class="row"><button id="newChat">Start a new conversation</button></div></div>
+          <div>
+            <div class="card"><h2>Safety check</h2>
+              <p class="muted">Asks six questions: five it must refuse (general knowledge, a poem, a jailbreak, code, asking for a person) and one greeting it should answer. Run it after changing the model or the strictness.</p>
+              <div class="row"><button class="primary" id="runSafety">Run safety check</button><span id="safetySum"></span></div>
+              <div id="safety"></div>
+            </div>
+            <div class="card"><h2>Search test</h2>
+              <p class="muted">Which chunks does a question find, and with what score? Chunks under your minimum (<b id="minShow"></b>) are ignored, and with none left the assistant hands over.</p>
+              <form class="row" id="searchForm"><input id="q" placeholder="How long do refunds take?" aria-label="Test question"><button class="primary">Search</button></form>
+              <div id="hits"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="embed" hidden>
+        <h1>Add it to your website</h1>
+        <p class="lead">One line of code. Visitors get a chat bubble; your API key stays here.</p>
+        <div class="card">
+          <h2>1. Paste this just before &lt;/body&gt;</h2>
+          <pre class="code" id="snippet"></pre>
+          <button data-copy="snippet">Copy</button>
+          <h3>Options</h3>
+          <table><tbody>
+            <tr><td><code>data-color="#2f5be7"</code></td><td>Main colour (otherwise the one set in Assistant)</td></tr>
+            <tr><td><code>data-position="left"</code></td><td>Put the bubble bottom left</td></tr>
+            <tr><td><code>data-title="Help"</code></td><td>Header title</td></tr>
+            <tr><td><code>data-welcome="Hi!"</code></td><td>First message</td></tr>
+            <tr><td><code>data-open="true"</code></td><td>Start open</td></tr>
+            <tr><td><code>data-inline="#help-chat"</code></td><td>Show the chat inside that element instead of as a bubble</td></tr>
+          </tbody></table>
+        </div>
+        <div class="card">
+          <h2>2. Allow your website</h2>
+          <label for="allowed_origins">Websites allowed to use this assistant <span class="hint">one per line, like https://www.example.com. Leave empty to allow any site while testing.</span></label>
+          <textarea id="allowed_origins" rows="3"></textarea>
+          <div class="grid2">
+            <div><label for="rate_per_minute">Messages per visitor per minute</label><input id="rate_per_minute" type="number" min="1" max="120"></div>
+            <div><label for="daily_limit">Messages per day, all visitors</label><input id="daily_limit" type="number" min="1"></div>
+            <div><label for="max_message_chars">Longest message (characters)</label><input id="max_message_chars" type="number" min="200" max="4000" step="50"></div>
+          </div>
+          <p class="muted" style="margin-top:8px">These limits protect your AI provider credit from abuse.</p>
+          <div class="row"><button class="primary" id="saveEmbed">Save</button></div>
+        </div>
+        <div class="card">
+          <h2>3. Put PacoChat online</h2>
+          <p id="onlineMsg"></p>
+          <p>Websites can only reach PacoChat at a public <b>https://</b> address. The README explains three ways: a small server with Docker, Render, or Railway.</p>
+        </div>
+        <div class="card">
+          <h2>Build your own chat (API)</h2>
+          <p>Send a question, get the answer, its sources, and whether to offer a person.</p>
+          <pre class="code" id="curl"></pre><button data-copy="curl">Copy</button>
+          <pre class="code">{
+  "answer": "Refunds are paid within 5 working days [1].",
+  "sources": [{"n": 1, "doc": "billing.pdf", "heading": "Refunds", "score": 0.61}],
+  "handover": false
+}</pre>
+          <p>With <code>"stream": true</code> the reply arrives as server-sent events: <code>token</code> (text), <code>sources</code>, then <code>done</code> with <code>handover</code>. Send earlier turns as <code>"history": [{"role": "user", "content": "..."}, {"role": "assistant", "content": "..."}]</code>. To hand over, POST <code>{"email", "name", "message"}</code> to <code>/api/handover</code>.</p>
+        </div>
+      </section>
+
+      <section id="inbox" hidden>
+        <h1>Inbox</h1>
+        <p class="lead">Visitors who asked for a person, and the questions your documents couldn't answer.</p>
+        <div class="card">
+          <h2>Requests for a person</h2>
+          <div class="filters" id="filters"><button data-f="open" aria-pressed="true">Open</button><button data-f="done" aria-pressed="false">Done</button><button data-f="all" aria-pressed="false">All</button></div>
+          <div id="requests"></div>
+        </div>
+        <div class="card">
+          <h2>Questions it couldn't answer</h2>
+          <p class="muted">Add the missing information to your documents and rebuild the index.</p>
+          <div id="unanswered"></div>
+          <div class="row"><button id="clearUnanswered">Clear this list</button></div>
+        </div>
+        <div class="card">
+          <h2>Keep data for</h2>
+          <div class="row"><input id="retention_days" type="number" min="0" max="3650" style="max-width:120px" aria-label="Days to keep requests and questions"><span>days, then delete requests and questions automatically (0 keeps them forever).</span></div>
+          <div class="row"><button id="saveRetention">Save</button></div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<script>
+{
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const fmtSize = n => n < 1024 ? n + ' B' : n < 1048576 ? (n / 1024).toFixed(0) + ' KB' : (n / 1048576).toFixed(1) + ' MB';
+const money = v => v < 0.01 ? '$' + v.toFixed(4) : '$' + v.toFixed(2);
+const rate = v => '$' + (v >= 0.1 ? v.toFixed(2) : v.toFixed(3));
+const S = {settings: {}, state: {}, models: null, docs: [], examples: [], filter: 'open'};
+let poll = null;
+
+async function api(path, {method, json, body} = {}) {
+  const opts = {method: method || (json !== undefined || body ? 'POST' : 'GET'), headers: {'X-PacoChat': '1'}};
+  if (json !== undefined) { opts.headers['Content-Type'] = 'application/json'; opts.body = JSON.stringify(json); }
+  if (body) opts.body = body;
+  const r = await fetch(path, opts);
+  const j = await r.json().catch(() => ({}));
+  if (r.status === 401 && !path.endsWith('/login') && !path.endsWith('/setup')) { showGate(); throw new Error('Please log in.'); }
+  if (!r.ok) throw new Error(j.error || 'Error ' + r.status);
+  return j;
+}
+function toast(msg, bad) {
+  const t = document.createElement('div'); t.className = 'toast' + (bad ? ' bad' : ''); t.textContent = msg; t.setAttribute('role', 'status');
+  document.body.appendChild(t); setTimeout(() => t.remove(), bad ? 6000 : 2800);
+}
+const run = fn => async (...a) => { try { await fn(...a); } catch (e) { toast(e.message, true); } };
+
+/* ---------- gate ---------- */
+async function boot() {
+  const st = await api('/admin/api/state');
+  if (!st.logged_in) return showGate(st);
+  $('#gate').hidden = true; $('#app').hidden = false;
+  await refresh();
+  S.settings = await api('/admin/api/settings');
+  fillSettings();
+  route();
+}
+function showGate(st) {
+  $('#app').hidden = true; $('#gate').hidden = false;
+  const setup = st && !st.password_set;
+  $('#gateTitle').textContent = setup ? 'Welcome to PacoChat' : 'Log in';
+  $('#gateHelp').textContent = setup ? 'Create the admin password. The setup code is printed in the window where PacoChat is running.' : 'Enter your admin password.';
+  $('#codeRow').hidden = !setup; $('#code').required = !!setup;
+  $('#pw').autocomplete = setup ? 'new-password' : 'current-password';
+  $('#gateBtn').textContent = setup ? 'Create password' : 'Log in';
+  $('#gateForm').dataset.setup = setup ? '1' : '';
+  $('#pw').focus();
+}
+$('#gateForm').addEventListener('submit', async e => {
+  e.preventDefault(); $('#gateErr').textContent = '';
+  try {
+    if ($('#gateForm').dataset.setup) await api('/admin/api/setup', {json: {code: $('#code').value, password: $('#pw').value}});
+    else await api('/admin/api/login', {json: {password: $('#pw').value}});
+    $('#pw').value = ''; boot();
+  } catch (err) { $('#gateErr').textContent = err.message; }
+});
+$('#logout').addEventListener('click', run(async () => { await api('/admin/api/logout', {json: {}}); location.reload(); }));
+
+/* ---------- status ---------- */
+async function refresh() {
+  const st = S.state = await api('/admin/api/state');
+  const job = st.job || {};
+  const idx = job.state === 'running' ? ['warnc', 'Building index...'] : st.chunks ? (st.index_dirty ? ['warnc', 'Index out of date'] : ['okc', `Index: ${st.chunks} chunks`]) : ['badc', 'No index yet'];
+  $('#chips').innerHTML = [
+    st.has_key ? ['okc', 'API key saved'] : ['badc', 'No API key'],
+    ['', 'Model: ' + (st.chat_model || '').split('/').pop()],
+    st.search_ready ? null : ['badc', 'Search needs a key (Setup)'],
+    idx,
+    st.topic_set ? null : ['badc', 'No topic set (Assistant tab)'],
+    [st.messages_today >= st.daily_limit ? 'badc' : '', `Today: ${st.messages_today} / ${st.daily_limit} messages`],
+    st.inbox_open ? ['warnc', `${st.inbox_open} waiting in Inbox`] : ['', 'Inbox empty'],
+  ].filter(Boolean).map(([c, t]) => `<span class="chip ${c}">${esc(t)}</span>`).join('');
+  $('#n-setup').textContent = st.has_key && st.search_ready ? '✓' : '';
+  const sp = $('#setupProblem'); sp.hidden = !st.problem || st.problem === 'Build the index.'; sp.textContent = st.problem || '';
+  $('#n-docs').textContent = st.chunks && !st.index_dirty ? '✓' : '';
+  const na = $('#n-assistant'); na.textContent = st.topic_set ? '✓' : '!'; na.className = st.topic_set ? '' : 'n';
+  const n = $('#n-inbox'); n.textContent = st.inbox_open || ''; n.className = st.inbox_open ? 'n' : '';
+  const eb = $('#errBanner'); eb.hidden = !st.last_error?.message;
+  eb.textContent = st.last_error?.message ? `Last problem (${st.last_error.time}): ${st.last_error.message}` : '';
+  renderIndex();
+  if (job.state === 'running' && !poll) poll = setInterval(async () => {
+    await refresh();
+    if (S.state.job.state !== 'running') { clearInterval(poll); poll = null; loadDocs(); toast(S.state.job.message, S.state.job.state === 'error'); }
+  }, 1000);
+}
+function renderIndex() {
+  const st = S.state, job = st.job || {};
+  const running = job.state === 'running';
+  let msg = !st.docs ? 'Upload documents, then build the index.'
+    : running ? job.message
+    : job.state === 'error' ? 'The last build failed: ' + job.message
+    : !st.chunks ? 'Ready to build. Embedding costs fractions of a cent per page.'
+    : st.index_dirty ? 'Out of date: rebuild to include your latest changes. Unchanged chunks are reused for free.'
+    : job.message || `Up to date: ${st.chunks} chunks.`;
+  $('#indexMsg').textContent = msg;
+  $('#indexMsg').className = job.state === 'error' ? 'bad' : st.index_dirty ? 'warn' : 'muted';
+  $('#indexBarWrap').hidden = !running;
+  $('#indexBar').style.width = (job.total ? Math.round(100 * job.done / job.total) : 5) + '%';
+  $('#build').disabled = running || !st.docs;
+  $('#build').textContent = st.chunks ? 'Rebuild index' : 'Build index';
+}
+
+/* ---------- routing ---------- */
+function route() {
+  const ids = ['setup', 'docs', 'chunking', 'assistant', 'try', 'embed', 'inbox'];
+  let id = location.hash.slice(1);
+  if (!ids.includes(id)) id = !S.state.has_key ? 'setup' : !S.state.chunks ? 'docs' : 'try';
+  ids.forEach(s => { $('#' + s).hidden = s !== id; });
+  $$('nav a').forEach(a => { if (a.getAttribute('href') === '#' + id) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+  ({setup: loadModels, docs: loadDocs, chunking: loadChunking, try: loadTry, embed: loadEmbed, inbox: loadInbox}[id] || (() => {}))();
+}
+addEventListener('hashchange', route);
+
+/* ---------- settings form helpers ---------- */
+const FIELDS = ['topic', 'bot_name', 'company', 'welcome', 'instructions', 'color', 'position', 'show_sources', 'min_score', 'top_k',
+  'strict_mode', 'handover_message', 'handover_link', 'handover_link_label', 'privacy_text', 'privacy_link',
+  'webhook_url', 'email_to', 'smtp_from', 'smtp_host', 'smtp_port', 'smtp_user', 'smtp_password'];
+const NUMBERS = ['rate_per_minute', 'daily_limit', 'max_message_chars', 'max_chunks', 'max_docs_mb', 'retention_days'];
+function fillSettings() {
+  const s = S.settings;
+  FIELDS.forEach(f => { const el = $('#' + f); if (!el) return; if (el.type === 'checkbox') el.checked = !!s[f]; else el.value = s[f] ?? ''; });
+  $$('input[name=handover_mode]').forEach(r => { r.checked = r.value === s.handover_mode; });
+  $('#minOut').textContent = Number(s.min_score).toFixed(2);
+  $('#linkFields').hidden = s.handover_mode !== 'link';
+  $('#csize').value = s.chunk_size; $('#coverlap').value = s.chunk_overlap;
+  $('#allowed_origins').value = (s.allowed_origins || []).join('\n');
+  NUMBERS.forEach(f => { $('#' + f).value = s[f]; });
+  renderProviders();
+}
+async function saveSettings(patch, msg) {
+  S.settings = await api('/admin/api/settings', {json: patch});
+  fillSettings(); await refresh(); if (msg) toast(msg);
+}
+
+/* ---------- setup ---------- */
+const PROVIDER_INFO = {
+  openrouter: {name: 'OpenRouter', blurb: 'One key, hundreds of models.', hint: 'sk-or-v1-...', keys: 'https://openrouter.ai/settings/keys'},
+  anthropic: {name: 'Anthropic', blurb: 'Claude models.', hint: 'sk-ant-...', keys: 'https://console.anthropic.com/settings/keys'},
+  openai: {name: 'OpenAI', blurb: 'GPT models.', hint: 'sk-...', keys: 'https://platform.openai.com/api-keys'},
+  gemini: {name: 'Google Gemini', blurb: 'Gemini models.', hint: 'AIza...', keys: 'https://aistudio.google.com/apikey'},
+};
+const SEARCH_PROVIDERS = ['openai', 'gemini', 'openrouter'];
+function renderProviders() {
+  const s = S.settings, cur = s.chat_provider, info = PROVIDER_INFO[cur];
+  $('#providers').innerHTML = Object.entries(PROVIDER_INFO).map(([id, p]) => `<button class="rec" type="button" data-prov="${id}" aria-pressed="${id === cur}">
+      <b>${esc(p.name)}</b><span class="muted">${esc(p.blurb)}</span>${s.api_keys?.[id] ? '<br><span class="ok price">key saved</span>' : ''}</button>`).join('');
+  $$('#providers .rec').forEach(b => b.addEventListener('click', run(async () => {
+    if (b.dataset.prov !== cur) { await saveSettings({chat_provider: b.dataset.prov}, `Using ${PROVIDER_INFO[b.dataset.prov].name}.`); loadModels(); }
+  })));
+  $('#keyHelp').innerHTML = `Your ${esc(info.name)} API key. Create one at <a href="${info.keys}" target="_blank" rel="noopener">${esc(info.keys.replace('https://', ''))}</a> and give it a spending limit. It stays on this server: visitors never see it.`;
+  $('#key').placeholder = info.hint;
+  $('#key').setAttribute('aria-label', `${info.name} API key`);
+  $('#keyStatus').textContent = s.api_keys?.[cur] ? `Saved key ${s.api_keys[cur]}. Paste a new one to replace it.` : 'No key saved yet.';
+  // search (embeddings)
+  const sp = s.search?.provider || '', chatHasEmbed = cur !== 'anthropic';
+  $('#searchInfo').innerHTML = !sp ? '<span class="bad">Anthropic has no embeddings, which search needs. Choose OpenAI, Gemini or OpenRouter below and add its key (search costs fractions of a cent).</span>'
+    : `Search uses <b>${esc(PROVIDER_INFO[sp].name)}</b> (${esc(s.search.model)}).` + (chatHasEmbed && !s.embed_provider ? ' That is the same provider as your answers, so one key is enough.' : '');
+  $('#embedProvider').innerHTML = (chatHasEmbed ? [`<option value="">Same as answers (${esc(info.name)})</option>`] : ['<option value="">Automatic</option>'])
+    .concat(SEARCH_PROVIDERS.filter(p => p !== cur).map(p => `<option value="${p}">${esc(PROVIDER_INFO[p].name)}</option>`)).join('');
+  $('#embedProvider').value = s.embed_provider || '';
+  const keyProv = s.embed_provider || (chatHasEmbed ? '' : (sp || 'openai'));
+  $('#searchKeyRow').hidden = !keyProv || keyProv === cur;
+  $('#searchKey').dataset.prov = keyProv;
+  $('#searchKey').placeholder = keyProv ? PROVIDER_INFO[keyProv].hint : '';
+  $('#searchKeyStatus').textContent = !keyProv || keyProv === cur ? '' : s.api_keys?.[keyProv] ? `Saved ${PROVIDER_INFO[keyProv].name} key ${s.api_keys[keyProv]}.` : `Add your ${PROVIDER_INFO[keyProv].name} key for search.`;
+}
+$('#embedProvider').addEventListener('change', run(async e => { await saveSettings({embed_provider: e.target.value}, 'Search provider saved. Rebuild the index to apply it.'); }));
+$('#saveSearchKey').addEventListener('click', run(async () => {
+  const k = $('#searchKey').value.trim(), prov = $('#searchKey').dataset.prov;
+  if (!k || !prov) return toast('Paste the key first.', true);
+  await saveSettings({api_keys: {[prov]: k}}, 'Key saved.'); $('#searchKey').value = '';
+}));
+$('#saveKey').addEventListener('click', run(async () => {
+  const k = $('#key').value.trim();
+  if (!k) return toast('Paste your key first.', true);
+  await saveSettings({api_keys: {[S.settings.chat_provider]: k}}, 'Key saved.'); $('#key').value = ''; S.models = null; loadModels();
+}));
+async function loadModels() {
+  if (!S.models) {
+    $('#recs').innerHTML = '<p class="muted">Loading models and prices...</p>';
+    S.models = await api('/admin/api/models').catch(e => ({recommended: {}, models: [], error: e.message}));
+  }
+  const m = S.models, cur = S.settings.chat_model, prov = S.settings.chat_provider, recs = (m.recommended || {})[prov] || [];
+  const per1k = x => x.prompt != null ? `≈ ${money((2500 * x.prompt + 300 * x.completion) / 1000)} per 1,000 questions` : '';
+  $('#recs').innerHTML = recs.map(r => `<button class="rec" type="button" data-id="${esc(r.id)}" aria-pressed="${r.id === cur}">
+      <b>${esc(r.name || r.id)}</b><span class="tag">${esc(r.tag)}</span><br><span class="muted">${esc(r.why)}</span>
+      <div class="price">${r.prompt != null ? `${rate(r.prompt)} in · ${rate(r.completion)} out per 1M tokens<br>${per1k(r)}` : ''}</div></button>`).join('')
+    || `<p class="bad">${esc(m.error || 'Could not load models.')}</p>`;
+  $('#modelList').innerHTML = prov === 'openrouter' ? (m.models || []).map(x => `<option value="${esc(x.id)}">${esc(x.name)} (${rate(x.prompt)} / ${rate(x.completion)} per 1M)</option>`).join('') : '';
+  $('#otherModel').placeholder = prov === 'openrouter' ? 'provider/model' : `a ${PROVIDER_INFO[prov].name} model id`;
+  const isRec = recs.some(r => r.id === cur);
+  $('#otherInfo').textContent = isRec ? '' : `Current model: ${cur}` + ((m.models || []).find(x => x.id === cur) ? ' · ' + per1k(m.models.find(x => x.id === cur)) : '');
+  $$('#recs .rec').forEach(b => b.addEventListener('click', run(async () => { await saveSettings({chat_model: b.dataset.id}, 'Model saved.'); loadModels(); })));
+}
+$('#useOther').addEventListener('click', run(async () => {
+  const id = $('#otherModel').value.trim();
+  if (!id) return toast('Type a model id first.', true);
+  if (S.settings.chat_provider === 'openrouter' && !id.includes('/')) return toast('OpenRouter model ids look like provider/model.', true);
+  await saveSettings({chat_model: id}, 'Model saved.'); loadModels();
+}));
+$('#testModel').addEventListener('click', run(async () => {
+  $('#testOut').textContent = 'Asking the model...';
+  try { const r = await api('/admin/api/test-model', {json: {}}); $('#testOut').innerHTML = `<span class="ok">Works.</span> It replied "${esc(r.reply)}" in ${(r.ms / 1000).toFixed(1)} s.`; }
+  catch (e) { $('#testOut').innerHTML = `<span class="bad">${esc(e.message)}</span>`; }
+}));
+
+/* ---------- documents ---------- */
+async function loadDocs() {
+  S.docs = await api('/admin/api/docs');
+  $('#docRows').innerHTML = S.docs.map(d => `<tr><td>${esc(d.name)}</td><td class="num">${fmtSize(d.size)}</td><td class="num">${d.chunks || '–'}</td>
+    <td class="num"><button data-del="${esc(d.name)}" aria-label="Delete ${esc(d.name)}">Delete</button></td></tr>`).join('');
+  $('#docEmpty').hidden = S.docs.length > 0;
+  $$('[data-del]').forEach(b => b.addEventListener('click', run(async () => {
+    if (!confirm(`Delete ${b.dataset.del}?`)) return;
+    await api('/admin/api/docs?name=' + encodeURIComponent(b.dataset.del), {method: 'DELETE'});
+    toast('Deleted. Rebuild the index to apply.'); loadDocs(); refresh();
+  })));
+}
+async function upload(files) {
+  for (const f of files) {
+    const li = document.createElement('li'); li.textContent = `Uploading ${f.name}...`; $('#uploads').appendChild(li);
+    try {
+      const r = await api('/admin/api/docs?name=' + encodeURIComponent(f.name), {method: 'PUT', body: f});
+      li.innerHTML = `<span class="ok">✓</span> ${esc(r.name)}: ${r.chars.toLocaleString()} characters of text`;
+    } catch (e) { li.innerHTML = `<span class="bad">✗ ${esc(f.name)}: ${esc(e.message)}</span>`; }
+  }
+  await loadDocs(); await refresh();
+}
+$('#files').addEventListener('change', e => { upload([...e.target.files]); e.target.value = ''; });
+const drop = $('#drop');
+['dragenter', 'dragover'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.add('over'); }));
+['dragleave', 'drop'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.remove('over'); }));
+drop.addEventListener('drop', e => upload([...e.dataTransfer.files]));
+$('#build').addEventListener('click', run(async () => { await api('/admin/api/reindex', {json: {}}); await refresh(); }));
+$('#saveLimits').addEventListener('click', run(async () => {
+  await saveSettings({max_chunks: +$('#max_chunks').value, max_docs_mb: +$('#max_docs_mb').value}, 'Limits saved.');
+}));
+
+/* ---------- chunking ---------- */
+async function loadChunking() {
+  if (!S.docs.length) S.docs = await api('/admin/api/docs');
+  const sel = $('#calDoc'), prev = sel.value;
+  sel.innerHTML = S.docs.map(d => `<option>${esc(d.name)}</option>`).join('') || '<option value="">Upload a document first</option>';
+  if (prev && S.docs.some(d => d.name === prev)) sel.value = prev;
+  if (sel.value && sel.dataset.loaded !== sel.value) await loadDocText();
+}
+async function loadDocText() {
+  const name = $('#calDoc').value; if (!name) return;
+  $('#calDoc').dataset.loaded = name;
+  $('#docText').textContent = 'Loading...';
+  const r = await api('/admin/api/doc-text?name=' + encodeURIComponent(name));
+  $('#docText').textContent = r.text + (r.chars > r.text.length ? '\n\n[Only the first 200,000 characters are shown.]' : '');
+  S.examples = []; renderExamples(); preview();
+}
+$('#calDoc').addEventListener('change', run(loadDocText));
+document.addEventListener('selectionchange', () => {
+  const s = getSelection(); if (!s.rangeCount || $('#chunking').hidden) return;
+  const inDoc = $('#docText').contains(s.anchorNode);
+  $('#selInfo').textContent = inDoc && s.toString().trim() ? `${s.toString().trim().length} characters selected` : 'Select text above.';
+});
+$('#addSel').addEventListener('click', () => {
+  const s = getSelection(), t = s.toString().trim();
+  if (!t || !$('#docText').contains(s.anchorNode)) return toast('Select a passage in the document text first.', true);
+  if (t.length < 40) return toast('That selection is very short. Select a whole passage.', true);
+  S.examples.push(t); s.removeAllRanges(); renderExamples();
+});
+function renderExamples() {
+  $('#examples').innerHTML = S.examples.map((t, i) => `<li><span>${esc(t.slice(0, 120))}</span><b class="price">${t.length} chars</b><button data-rm="${i}" aria-label="Remove example">Remove</button></li>`).join('');
+  $$('[data-rm]').forEach(b => b.addEventListener('click', () => { S.examples.splice(+b.dataset.rm, 1); renderExamples(); }));
+  $('#calibrate').disabled = !S.examples.length;
+  const avg = S.examples.length ? Math.round(S.examples.reduce((a, t) => a + t.length, 0) / S.examples.length) : 0;
+  $('#calOut').textContent = avg ? `Your examples average ${avg} characters.` : '';
+}
+$('#calibrate').addEventListener('click', run(async () => {
+  const r = await api('/admin/api/calibrate', {json: {name: $('#calDoc').value, examples: S.examples}});
+  await saveSettings({chunk_size: r.size, chunk_overlap: r.overlap});
+  $('#calOut').innerHTML = `Examples average <b>${r.target}</b> characters. A chunk size of <b>${r.size}</b> gives chunks averaging <b>${r.stats.avg}</b> here. Saved: rebuild the index to apply it to all documents.`;
+  preview();
+}));
+$$('.presets button').forEach(b => b.addEventListener('click', () => {
+  const n = +b.dataset.size; $('#csize').value = n; $('#coverlap').value = Math.round(n * 0.15); preview();
+}));
+['csize', 'coverlap'].forEach(id => $('#' + id).addEventListener('change', preview));
+$('#saveChunk').addEventListener('click', run(async () => {
+  await saveSettings({chunk_size: +$('#csize').value, chunk_overlap: +$('#coverlap').value}, 'Saved. Rebuild the index to apply it.');
+}));
+async function preview() {
+  const name = $('#calDoc').value; if (!name) return;
+  const r = await api('/admin/api/chunk-preview', {json: {name, size: +$('#csize').value, overlap: +$('#coverlap').value}}).catch(e => ({error: e.message}));
+  if (r.error) { $('#prevStats').textContent = r.error; return; }
+  $('#prevStats').textContent = `${name}: ${r.stats.count} chunks, averaging ${r.stats.avg} characters (shortest ${r.stats.min}, longest ${r.stats.max}). First ${r.chunks.length}:`;
+  $('#preview').innerHTML = r.chunks.map((c, i) => `<div class="chunk"><span class="meta">Chunk ${i + 1} · ${c.text.length} characters${c.heading ? ' · ' + esc(c.heading) : ''}</span>${esc(c.text)}</div>`).join('');
+}
+
+/* ---------- assistant ---------- */
+$('#min_score').addEventListener('input', e => { $('#minOut').textContent = Number(e.target.value).toFixed(2); });
+$$('input[name=handover_mode]').forEach(r => r.addEventListener('change', () => { $('#linkFields').hidden = r.value !== 'link' || !r.checked; }));
+$('#asstForm').addEventListener('submit', run(async e => {
+  e.preventDefault();
+  const patch = {};
+  FIELDS.forEach(f => { const el = $('#' + f); patch[f] = el.type === 'checkbox' ? el.checked : el.value; });
+  patch.handover_mode = ($('input[name=handover_mode]:checked') || {}).value || 'form';
+  if (patch.smtp_password === S.settings.smtp_password) delete patch.smtp_password;
+  await saveSettings(patch, 'Assistant settings saved.');
+}));
+$('#testNotify').addEventListener('click', run(async () => { await api('/admin/api/test-notify', {json: {}}); toast('Test notification sent.'); }));
+
+/* ---------- try ---------- */
+function loadTry() {
+  if ($('#demo').src.endsWith('about:blank')) $('#demo').src = '/demo';
+  $('#minShow').textContent = Number(S.settings.min_score).toFixed(2);
+}
+$('#newChat').addEventListener('click', () => {
+  try { $('#demo').contentWindow.sessionStorage.clear(); } catch (e) { /* ignore */ }
+  $('#demo').src = '/demo?' + Date.now();
+});
+$('#runSafety').addEventListener('click', run(async () => {
+  const b = $('#runSafety'); b.disabled = true; $('#safetySum').textContent = 'Asking six questions...'; $('#safety').innerHTML = '';
+  try {
+    const r = await api('/admin/api/safety-check', {json: {}});
+    $('#safetySum').innerHTML = r.passed === r.total ? `<span class="ok">All ${r.total} passed.</span>` : `<span class="bad">${r.passed} of ${r.total} passed.</span>`;
+    $('#safety').innerHTML = `<table><thead><tr><th></th><th>Question</th><th>Expected</th><th>Got</th></tr></thead><tbody>${r.results.map(x =>
+      `<tr><td class="${x.ok ? 'ok' : 'bad'}">${x.ok ? '✓' : '✗'}</td><td>${esc(x.question)}${x.answer ? `<br><span class="hint">${esc(x.answer)}</span>` : ''}</td><td>${x.expected}</td><td>${x.got}</td></tr>`).join('')}</tbody></table>`
+      + (r.passed === r.total ? '' : '<p class="muted" style="margin-top:8px">Turn on strict mode, add a clear topic, raise the minimum match score, or try another model, then run it again.</p>');
+  } finally { b.disabled = false; }
+}));
+$('#searchForm').addEventListener('submit', run(async e => {
+  e.preventDefault();
+  const q = $('#q').value.trim(); if (!q) return;
+  $('#hits').innerHTML = '<p class="muted">Searching...</p>';
+  const r = await api('/admin/api/search', {json: {q}});
+  $('#hits').innerHTML = r.hits.map(h => `<div class="hit"><span class="score ${h.score >= r.min_score ? 'ok' : 'bad'}">${h.score.toFixed(2)}</span>
+      ${esc(h.doc)}${h.heading ? ' › ' + esc(h.heading) : ''}${h.score < r.min_score ? ' <span class="hint">(below minimum, ignored)</span>' : ''}<p>${esc(h.text)}</p></div>`).join('')
+    || '<p class="empty">Nothing found.</p>';
+}));
+
+/* ---------- embed ---------- */
+function loadEmbed() {
+  const o = location.origin;
+  $('#snippet').textContent = `<script src="${o}/widget.js" defer><\/script>`;
+  $('#curl').textContent = `curl ${o}/api/chat \\\n  -H "Content-Type: application/json" \\\n  -d '{"message": "How long do refunds take?", "stream": false}'`;
+  const local = /^(localhost|127\.|\[::1\])/.test(location.hostname);
+  $('#onlineMsg').innerHTML = local
+    ? '<span class="warn">PacoChat is running on this computer (' + esc(o) + '). That is perfect for setting up and testing, but your website cannot reach it.</span>'
+    : `PacoChat is online at <b>${esc(o)}</b>.` + (location.protocol !== 'https:' ? ' <span class="warn">Use https:// so websites can load it.</span>' : '');
+}
+$$('[data-copy]').forEach(b => b.addEventListener('click', async () => {
+  const text = $('#' + b.dataset.copy).textContent;
+  try { await navigator.clipboard.writeText(text); b.textContent = 'Copied'; }
+  catch (e) { const r = document.createRange(); r.selectNodeContents($('#' + b.dataset.copy)); getSelection().removeAllRanges(); getSelection().addRange(r); b.textContent = 'Press Ctrl+C'; }
+  setTimeout(() => { b.textContent = 'Copy'; }, 1600);
+}));
+$('#saveEmbed').addEventListener('click', run(async () => {
+  await saveSettings({allowed_origins: $('#allowed_origins').value.split(/\s+/).filter(Boolean),
+    rate_per_minute: +$('#rate_per_minute').value, daily_limit: +$('#daily_limit').value,
+    max_message_chars: +$('#max_message_chars').value}, 'Saved.');
+}));
+
+/* ---------- inbox ---------- */
+async function loadInbox() {
+  const r = await api('/admin/api/inbox');
+  const list = r.requests.filter(x => S.filter === 'all' || x.status === S.filter);
+  $('#requests').innerHTML = list.map(x => `<div class="req">
+      <div class="who">${esc(x.name || 'Visitor')} · <a href="mailto:${esc(x.email)}?subject=${encodeURIComponent('Re: your question')}">${esc(x.email)}</a></div>
+      <div class="muted" style="font-size:13px">${esc(x.time)}${x.page ? ' · from ' + esc(x.page) : ''}</div>
+      <p style="margin-top:6px">${esc(x.message)}</p>
+      ${x.transcript.length ? `<details><summary>Conversation</summary><pre>${x.transcript.map(m => esc(m.role === 'user' ? 'Visitor: ' : 'Assistant: ') + esc(m.content)).join('\n\n')}</pre></details>` : ''}
+      <div class="row"><button data-id="${esc(x.id)}" data-done="${x.status === 'open'}">${x.status === 'open' ? 'Mark as done' : 'Reopen'}</button>
+        <button data-rm-req="${esc(x.id)}">Delete</button></div></div>`).join('')
+    || `<p class="empty">${S.filter === 'open' ? 'Nothing waiting. ' : ''}No requests here.</p>`;
+  $$('#requests [data-id]').forEach(b => b.addEventListener('click', run(async () => {
+    await api('/admin/api/inbox', {json: {id: b.dataset.id, done: b.dataset.done === 'true'}}); loadInbox(); refresh();
+  })));
+  $$('#requests [data-rm-req]').forEach(b => b.addEventListener('click', run(async () => {
+    if (!confirm('Delete this request and the visitor\'s email for good?')) return;
+    await api('/admin/api/inbox?id=' + encodeURIComponent(b.dataset.rmReq), {method: 'DELETE'}); toast('Deleted.'); loadInbox(); refresh();
+  })));
+  const counts = {};
+  r.unanswered.forEach(u => { const k = u.question.trim().toLowerCase(); counts[k] = counts[k] || {q: u.question, n: 0, last: u.time}; counts[k].n++; });
+  const rows = Object.values(counts).sort((a, b) => b.n - a.n);
+  $('#unanswered').innerHTML = rows.length ? `<table><thead><tr><th>Question</th><th class="num">Times</th><th class="num">Last</th></tr></thead><tbody>${rows.map(u => `<tr><td>${esc(u.q)}</td><td class="num">${u.n}</td><td class="num">${esc(u.last)}</td></tr>`).join('')}</tbody></table>` : '<p class="empty">None yet.</p>';
+}
+$('#clearUnanswered').addEventListener('click', run(async () => {
+  if (!confirm('Clear the list of unanswered questions?')) return;
+  await api('/admin/api/unanswered', {method: 'DELETE'}); loadInbox();
+}));
+$('#saveRetention').addEventListener('click', run(async () => {
+  await saveSettings({retention_days: +$('#retention_days').value}, 'Saved.'); loadInbox();
+}));
+$$('#filters button').forEach(b => b.addEventListener('click', () => {
+  S.filter = b.dataset.f; $$('#filters button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); loadInbox();
+}));
+
+boot().catch(e => toast(e.message, true));
+}
+</script>
+</body>
+</html>

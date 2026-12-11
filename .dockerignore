@@ -1,0 +1,6 @@
+# Keep keys, documents and local tools out of the image build.
+data
+.venv
+.git
+__pycache__
+docs

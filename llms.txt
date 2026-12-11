@@ -1,0 +1,17 @@
+# PacoChat
+
+> A self-hosted chat bubble for websites that answers visitors' questions only from the site owner's
+> documents (RAG), and hands over to a person when it can't. Python with numpy, no database. Works
+> with OpenRouter, Anthropic, OpenAI or Google Gemini. One line of code to embed; one command to
+> deploy on a Linux server with HTTPS.
+
+## Setting it up for someone
+
+- [SETUP-WITH-AI.md](https://github.com/sanzpaco100-rgb/pacochat/blob/main/SETUP-WITH-AI.md): step-by-step playbook for AI assistants: what to ask, the commands for each system, troubleshooting
+- [README.md](https://github.com/sanzpaco100-rgb/pacochat/blob/main/README.md): overview, screenshots and every command
+- [AGENTS.md](https://github.com/sanzpaco100-rgb/pacochat/blob/main/AGENTS.md): rules for coding agents, and a map of the code
+
+## Raw files (easier to read for tools)
+
+- [SETUP-WITH-AI.md, raw](https://raw.githubusercontent.com/sanzpaco100-rgb/pacochat/main/SETUP-WITH-AI.md)
+- [README.md, raw](https://raw.githubusercontent.com/sanzpaco100-rgb/pacochat/main/README.md)

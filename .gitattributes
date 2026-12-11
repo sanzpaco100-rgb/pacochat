@@ -1,0 +1,6 @@
+# Shell scripts must keep Unix line endings, even when the repository is edited on Windows.
+* text=auto
+*.sh text eol=lf
+*.bat -text
+*.png binary
+*.gif binary

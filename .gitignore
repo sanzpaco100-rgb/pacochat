@@ -1,0 +1,6 @@
+# Your settings, API key, documents, index and inbox: never commit these.
+data/
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
